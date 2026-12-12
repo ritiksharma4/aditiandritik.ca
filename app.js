@@ -65,7 +65,7 @@
     $("deva").textContent = two ? "॥ शुभ सगाई एवं शुभ विवाह ॥" : "॥ शुभ विवाह ॥";
     $("heroSub").textContent = two ? "The Engagement & Wedding" : "The Wedding";
     document.title = W.couple.two.first + " & " + W.couple.one.first + (two ? "'s Engagement & Wedding" : "'s Wedding");
-    $("pinvite").textContent = "cordially invite you and your family to the " + (two ? "engagement and wedding" : "wedding") + " of their children";
+    $("pinvite").textContent = "request the pleasure of your esteemed presence, with family, on the auspicious occasion of the " + (two ? "engagement and wedding" : "wedding") + " of their children";
 
     // dates scene
     var sl = $("slides"), dots = $("dots");
@@ -157,9 +157,54 @@
     var tiles = el("g", { stroke: "#f6d9ad", "stroke-width": 1.2, opacity: .32 }, s);
     for (var k = -14; k <= 14; k++) el("line", { x1: 600 + k * 70, y1: 489, x2: 600 + k * 260, y2: 760 }, tiles);
     [512, 548, 600].forEach(function (y) { el("line", { x1: -2400, y1: y, x2: 3600, y2: y }, tiles); });
+    // a soft gold arch behind the couple, with marigolds, hanging strands and fairy lights
+    var ag = el("linearGradient", { id: "archFill", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    el("stop", { offset: 0, "stop-color": "#fff4dc", "stop-opacity": .55 }, ag);
+    el("stop", { offset: 1, "stop-color": "#ffe6bd", "stop-opacity": .25 }, ag);
+    var arch = el("g", {}, s);
+    var outer = "M352 486 V188 C352 98 468 38 600 -14 C732 38 848 98 848 188 V486";
+    var inner = "M376 486 V192 C376 110 480 56 600 12 C720 56 824 110 824 192 V486";
+    el("path", { d: outer + " Z", fill: "url(#archFill)" }, arch);
+    el("path", { d: outer, fill: "none", stroke: "#c9a14a", "stroke-width": 3.2, opacity: .85 }, arch);
+    el("path", { d: inner, fill: "none", stroke: "#d8b46a", "stroke-width": 1.3, opacity: .8 }, arch);
+    [[332, 372], [828, 868]].forEach(function (c) {
+      el("rect", { x: c[0] + 6, y: 188, width: c[1] - c[0] - 12, height: 298, fill: "#ecd3a0", opacity: .7 }, arch);
+      el("rect", { x: c[0] + 10, y: 198, width: 4, height: 278, fill: "#d2ac62", opacity: .6 }, arch);
+      el("rect", { x: c[1] - 14, y: 198, width: 4, height: 278, fill: "#d2ac62", opacity: .6 }, arch);
+      el("rect", { x: c[0], y: 178, width: c[1] - c[0], height: 12, rx: 3, fill: "#d9b46c" }, arch);
+      el("rect", { x: c[0], y: 472, width: c[1] - c[0], height: 14, rx: 3, fill: "#d9b46c" }, arch);
+    });
+    var tmpPath = el("path", { d: inner, fill: "none" }, arch), L = tmpPath.getTotalLength();
+    var mg = el("g", {}, arch), lights = el("g", {}, arch);
+    for (var d0 = 278; d0 < L - 278; d0 += 11) {
+      var pt = tmpPath.getPointAtLength(d0), odd = Math.round(d0 / 11) % 2;
+      el("circle", { cx: pt.x.toFixed(1), cy: (pt.y + 4).toFixed(1), r: 6.4, fill: odd ? "#f28a24" : "#f7b531" }, mg);
+      el("circle", { cx: pt.x.toFixed(1), cy: (pt.y + 4).toFixed(1), r: 2.2, fill: odd ? "#d9661a" : "#e59a1c" }, mg);
+    }
+    var op = el("path", { d: outer, fill: "none" }, arch), L2 = op.getTotalLength();
+    for (var d1 = 300; d1 < L2 - 300; d1 += 19) {
+      var q = op.getPointAtLength(d1);
+      el("circle", { cx: q.x.toFixed(1), cy: (q.y - 7).toFixed(1), r: 2.3, fill: "#fff3c8", class: "lit" }, lights);
+    }
+    arch.removeChild(tmpPath); arch.removeChild(op);
+    [396, 424, 776, 804].forEach(function (x, i) {
+      var top = 172 + (i % 3 ? 26 : 0), len = (i % 3 ? 120 : 160);
+      var strand = el("g", {}, arch);
+      el("line", { x1: x, y1: top - 20, x2: x, y2: top + len, stroke: "#6f7d3c", "stroke-width": 1, opacity: .6 }, strand);
+      for (var y = top; y <= top + len; y += 10) el("circle", { cx: x, cy: y, r: 4.6, fill: (y / 10) % 2 ? "#f6b52f" : "#f08a26" }, strand);
+      el("path", { d: "M" + (x - 5) + " " + (top + len + 10) + " L" + x + " " + (top + len + 22) + " L" + (x + 5) + " " + (top + len + 10) + " Z", fill: "#c9a14a" }, strand);
+    });
+    // scattered petals on the floor
+    var petalsG = el("g", {}, s), seed = 3;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var k2 = 0; k2 < 46; k2++) {
+      var px = 120 + rnd() * 960, py = 494 + rnd() * 62;
+      if (Math.abs(px - 600) < 170 && py > 520) continue;
+      el("ellipse", { cx: px.toFixed(1), cy: py.toFixed(1), rx: (3 + rnd() * 3).toFixed(1), ry: (1.6 + rnd() * 1.2).toFixed(1), fill: ["#e0663a", "#f2a23a", "#f4c2b8", "#d9483a"][k2 % 4], opacity: .75, transform: "rotate(" + Math.round(rnd() * 180) + " " + px.toFixed(1) + " " + py.toFixed(1) + ")" }, petalsG);
+    }
     el("ellipse", { cx: 600, cy: 360, rx: 340, ry: 250, fill: "url(#halo)" }, s);
     var diyas = el("g", {}, s);
-    [-150, 110, 1090, 1350].forEach(function (x, i) {
+    [-150, 110, 300, 900, 1090, 1350].forEach(function (x, i) {
       var d = el("g", { transform: "translate(" + x + " 500)" }, diyas);
       el("path", { d: "M-16 0 Q0 14 16 0 Z", fill: "#8c4b2e" }, d);
       el("ellipse", { cx: 0, cy: -9, rx: 7, ry: 10, fill: "#ffe3a3", opacity: .45 }, d);
@@ -204,7 +249,7 @@
     return {
       fit: function () {},
       tick: function (p, dt, t) {
-        var nw = reduce ? 1 : clamp((p - .12) / .66); nw = 1 - Math.pow(1 - nw, 1.5);
+        var nw = reduce ? 1 : clamp((p - .14) / .72); nw = 1 - Math.pow(1 - nw, 1.15);
         if (w < 0) w = nw;
         var dw = Math.abs(nw - w); w = nw;
         dist += dw;
@@ -212,7 +257,7 @@
         if (reduce) amp = 0;
         var sc = .5 + .62 * w, fy = 492 + 54 * w;
         holder.setAttribute("transform", "translate(600 " + fy.toFixed(1) + ") scale(" + sc.toFixed(4) + ")");
-        update(dist * 4.5 * Math.PI * 2, amp, t, reduce || w > .965, dt);
+        update(dist * 5.5 * Math.PI * 2, amp, t, reduce || w > .985, dt);
       }
     };
   })();
@@ -576,13 +621,13 @@
     if (dv !== deco._v) { deco.style.opacity = dv.toFixed(3); deco.style.visibility = dv > 0 ? "visible" : "hidden"; deco._v = dv; }
 
     if (heroVisible) {
-      var open = ease(clamp(p / .42));
-      var zoomP = ease(clamp((p - .38) / .47));
-      var nameP = ease(clamp((p - .22) / .38));
+      var open = ease(clamp(p / .3));
+      var zoomP = ease(clamp((p - .24) / .36));
+      var nameP = reduce ? 1 : ease(clamp((p - .8) / .15));
       doorL.style.transform = "rotateY(" + (-110 * open).toFixed(2) + "deg)";
       doorR.style.transform = "rotateY(" + (110 * open).toFixed(2) + "deg)";
       frame.style.transform = "scale(" + (1 + zoomP * 2.6).toFixed(4) + ")";
-      frame.style.opacity = (1 - clamp((p - .66) / .22)).toFixed(3);
+      frame.style.opacity = (1 - clamp((p - .45) / .17)).toFixed(3);
       toran.style.transform = "translateX(-50%) translateY(" + (-zoomP * 180).toFixed(1) + "px)";
       toran.style.opacity = (1 - zoomP).toFixed(3);
       hint.style.opacity = (1 - clamp(p / .06)).toFixed(3);
@@ -627,7 +672,7 @@
   requestAnimationFrame(frameLoop);
 
   function openDoors() {
-    var y = hero.offsetTop + (hero.offsetHeight - vh) * .6;
+    var y = hero.offsetTop + (hero.offsetHeight - vh) * .5;
     window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
   }
   winEl.addEventListener("click", openDoors);
