@@ -692,7 +692,7 @@
   /* ================= RSVP (step flow) ================= */
   var code = (params.get("g") || "").trim().toUpperCase();
   if (!/^[A-Z0-9]{10}$/.test(code)) code = "";
-  var ekey = (params.get("e") || "").trim().toUpperCase();
+  var ekey = (document.documentElement.getAttribute("data-k") || params.get("e") || "").trim().toUpperCase();
   if (!/^[A-Z0-9]{8}$/.test(ekey)) ekey = "";
   var api = W.scriptUrl;
   var maxParty = 10, guest = null, attend = "", picked = {}, counts = {}, stepIdx = 0, startedAt = Date.now();
@@ -856,10 +856,10 @@
       });
   }
 
-  var PENDING = "rsvp-pending:" + location.search;
+  var PENDING = "rsvp-pending:" + location.pathname + location.search;
   function markSaved(p) {
     store.del(PENDING);
-    store.set("rsvp:" + location.search, JSON.stringify({ name: p.name, events: active.map(function (e) { return [e.id, p[e.id].rsvp, p[e.id].count]; }) }));
+    store.set("rsvp:" + location.pathname + location.search, JSON.stringify({ name: p.name, events: active.map(function (e) { return [e.id, p[e.id].rsvp, p[e.id].count]; }) }));
   }
 
   function send() {
@@ -947,7 +947,7 @@
       .catch(function () { st.textContent = ""; });
   } else {
     try {
-      var saved = JSON.parse(store.get("rsvp:" + location.search) || "null");
+      var saved = JSON.parse(store.get("rsvp:" + location.pathname + location.search) || "null");
       if (saved && saved.events) {
         var pv = { name: saved.name };
         saved.events.forEach(function (x) { pv[x[0]] = { rsvp: x[1], count: x[2] }; });

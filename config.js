@@ -21,7 +21,7 @@ window.WEDDING = {
       venue: "Radisson Blu Hotel, Dwarka",
       address: "Plot No. 4, Sector 13, Dwarka, New Delhi 110075",
       mapsQuery: "Radisson Blu Hotel New Delhi Dwarka",
-      ics: "engagement.ics"
+      ics: "/engagement.ics"
     },
     {
       id: "wedding",
@@ -34,7 +34,7 @@ window.WEDDING = {
       venue: "The Westin Gurgaon, New Delhi",
       address: "Number 1, MG Road, Sector 29, Gurugram, Haryana 122002",
       mapsQuery: "The Westin Gurgaon New Delhi",
-      ics: "wedding.ics"
+      ics: "/wedding.ics"
     }
   ],
 
