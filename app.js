@@ -257,7 +257,7 @@
         if (reduce) amp = 0;
         var sc = .5 + .62 * w, fy = 492 + 54 * w;
         holder.setAttribute("transform", "translate(600 " + fy.toFixed(1) + ") scale(" + sc.toFixed(4) + ")");
-        update(dist * 5.5 * Math.PI * 2, amp, t, reduce || w > .985, dt);
+        update(dist * 3 * Math.PI * 2, amp, t, reduce || w > .985, dt);
       }
     };
   })();
@@ -403,6 +403,20 @@
     var wide = window.innerWidth / window.innerHeight > 1.15;
     palaceSvg.setAttribute("preserveAspectRatio", wide ? "xMidYMax meet" : "xMidYMax slice");
     palaceSvg.style.height = wide ? "58%" : "";
+    // keep the top of the arch (and its lights) clear of the heading text above it
+    var stageH = palaceSvg.parentNode.clientHeight, W1 = palaceSvg.clientWidth || window.innerWidth;
+    var nm = $("names"), textBottom = nm.offsetTop + nm.offsetHeight - 24 + 16;
+    function archTop(H) {
+      var k = wide ? Math.min(W1 / 1200, H / 560) : Math.max(W1 / 1200, H / 560);
+      var y = stageH - 586 * k, c = stageH - H / 2;   // arch apex incl. lights, then the end-state zoom and lift
+      return c + (y - c) * 1.05 - stageH * .05;
+    }
+    var H0 = palaceSvg.getBoundingClientRect().height;
+    if (H0 > 0 && archTop(H0) < textBottom) {
+      var lo = H0 * .4, hi = H0;
+      for (var it = 0; it < 18; it++) { var mid = (lo + hi) / 2; if (archTop(mid) >= textBottom) lo = mid; else hi = mid; }
+      palaceSvg.style.height = lo.toFixed(1) + "px";
+    }
     var r = palaceSvg.getBoundingClientRect(), W2 = window.innerWidth;
     if (r.height > 0) {
       var sc = wide ? Math.min(r.width / 1200, r.height / 560) : Math.max(r.width / 1200, r.height / 560);
@@ -410,6 +424,7 @@
     }
   }
   fitScenes();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitScenes);
 
 
   /* line-drawing setup */
