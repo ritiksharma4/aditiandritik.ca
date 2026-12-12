@@ -142,91 +142,79 @@
     el("path", { d: "M0 300 C180 250 320 290 480 270 C660 248 780 300 940 280 C1060 266 1130 256 1200 270 V400 H0Z", fill: "#c57f56", opacity: ".55" }, s);
   })();
 
-  (function palace() {
+  /* Aditi & Ritik walking in, revealed behind the doors */
+  var couple = (function () {
     var s = $("palace");
     var defs = el("defs", {}, s);
-    var wg = el("linearGradient", { id: "water", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: 0, "stop-color": "#c98256" }, wg);
-    el("stop", { offset: 1, "stop-color": "#8c4b2e" }, wg);
-    var lg = el("radialGradient", { id: "portal", cx: .5, cy: .8, r: .8 }, defs);
-    el("stop", { offset: 0, "stop-color": "#ffe1a0" }, lg);
-    el("stop", { offset: 1, "stop-color": "#d88a4e" }, lg);
-    var mg = el("linearGradient", { id: "fadeM", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": .55 }, mg);
-    el("stop", { offset: 1, "stop-color": "#fff", "stop-opacity": 0 }, mg);
-    var mask = el("mask", { id: "refl" }, defs);
-    el("rect", { x: -2400, y: 430, width: 6000, height: 130, fill: "url(#fadeM)" }, mask);
-
-    var body = "#9b5737", shade = "#87482c", lit = "#f6c57c";
-    var pal = el("g", { id: "pal" }, s);
-    var b = el("g", { fill: body }, pal);
-
-    el("rect", { x: 120, y: 398, width: 960, height: 32 }, b);
-    el("rect", { x: 100, y: 416, width: 1000, height: 14 }, b);
-
-    [[160, 380], [820, 1040]].forEach(function (r) {
-      el("rect", { x: r[0], y: 300, width: r[1] - r[0], height: 100 }, b);
-      for (var x = r[0]; x < r[1]; x += 20) el("rect", { x: x + 4, y: 292, width: 12, height: 10 }, b);
+    var fg = el("linearGradient", { id: "floor", x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    el("stop", { offset: 0, "stop-color": "#d9a77c" }, fg);
+    el("stop", { offset: 1, "stop-color": "#a8603c" }, fg);
+    var hg = el("radialGradient", { id: "halo", cx: .5, cy: .5, r: .5 }, defs);
+    el("stop", { offset: 0, "stop-color": "#fff1cf", "stop-opacity": .9 }, hg);
+    el("stop", { offset: 1, "stop-color": "#fff1cf", "stop-opacity": 0 }, hg);
+    el("rect", { x: -2400, y: 486, width: 6000, height: 400, fill: "url(#floor)" }, s);
+    el("rect", { x: -2400, y: 486, width: 6000, height: 3, fill: "#f2cf9a", opacity: .7 }, s);
+    var tiles = el("g", { stroke: "#f6d9ad", "stroke-width": 1.2, opacity: .32 }, s);
+    for (var k = -14; k <= 14; k++) el("line", { x1: 600 + k * 70, y1: 489, x2: 600 + k * 260, y2: 760 }, tiles);
+    [512, 548, 600].forEach(function (y) { el("line", { x1: -2400, y1: y, x2: 3600, y2: y }, tiles); });
+    el("ellipse", { cx: 600, cy: 360, rx: 340, ry: 250, fill: "url(#halo)" }, s);
+    var diyas = el("g", {}, s);
+    [-150, 110, 1090, 1350].forEach(function (x, i) {
+      var d = el("g", { transform: "translate(" + x + " 500)" }, diyas);
+      el("path", { d: "M-16 0 Q0 14 16 0 Z", fill: "#8c4b2e" }, d);
+      el("ellipse", { cx: 0, cy: -9, rx: 7, ry: 10, fill: "#ffe3a3", opacity: .45 }, d);
+      el("path", { d: "M0 -14 Q5 -6 0 -1 Q-5 -6 0 -14 Z", fill: "#ffb23c", class: "lit" }, d);
     });
-    [200, 345, 855, 1000].forEach(function (cx) {
-      el("rect", { x: cx - 26, y: 286, width: 52, height: 6 }, b);
-      el("rect", { x: cx - 22, y: 262, width: 5, height: 26 }, b);
-      el("rect", { x: cx + 17, y: 262, width: 5, height: 26 }, b);
-      el("rect", { x: cx - 26, y: 256, width: 52, height: 7 }, b);
-      el("path", { d: onion(cx, 257, 44, 38) }, b);
-      finial(b, cx, 219, .7, body);
-    });
-    [150, 1050].forEach(function (cx) {
-      el("rect", { x: cx - 13, y: 150, width: 26, height: 250 }, b);
-      el("rect", { x: cx - 20, y: 300, width: 40, height: 8 }, b);
-      el("rect", { x: cx - 20, y: 226, width: 40, height: 8 }, b);
-      el("rect", { x: cx - 18, y: 146, width: 36, height: 7 }, b);
-      el("path", { d: onion(cx, 147, 34, 34) }, b);
-      finial(b, cx, 113, .7, body);
-    });
-
-    el("rect", { x: 380, y: 250, width: 440, height: 150 }, b);
-    for (var mx = 380; mx < 820; mx += 22) el("rect", { x: mx + 5, y: 242, width: 12, height: 10 }, b);
-    el("rect", { x: 470, y: 212, width: 260, height: 40 }, b);
-    el("path", { d: onion(600, 214, 250, 176) }, b);
-    finial(b, 600, 38, 1.2, body);
-    [425, 775].forEach(function (cx) {
-      el("rect", { x: cx - 36, y: 226, width: 72, height: 26 }, b);
-      el("path", { d: onion(cx, 228, 76, 66) }, b);
-      finial(b, cx, 162, .8, body);
-    });
-
-    var ribs = el("g", { fill: "none", stroke: "#b8714a", "stroke-width": 1.2, opacity: .45 }, pal);
-    el("path", { d: "M600 44 C560 90 540 160 548 214 M600 44 C640 90 660 160 652 214 M600 44 C590 110 588 170 592 214" }, ribs);
-    el("path", { d: "M480 232 H720 M392 268 H808" }, ribs);
-
-    var shadeG = el("g", { fill: shade }, pal);
-    el("path", { d: "M540 400 V312 Q540 272 600 262 Q660 272 660 312 V400Z" }, shadeG);
-    var lights = el("g", {}, pal);
-    el("path", { d: "M552 400 V318 Q552 284 600 276 Q648 284 648 318 V400Z", fill: "url(#portal)", class: "lit" }, lights);
-    [[404, 300], [452, 300], [700, 300], [748, 300], [404, 350], [452, 350], [700, 350], [748, 350]].forEach(function (p) {
-      el("path", { d: archWin(p[0], p[1], 26, 36), fill: lit, class: "lit", opacity: .9 }, lights);
-    });
-    [178, 212, 246, 280, 314, 348, 838, 872, 906, 940, 974, 1008].forEach(function (x, i) {
-      el("path", { d: archWin(x, 330, 14, 22), fill: lit, class: "lit", opacity: i % 3 ? .75 : .95 }, lights);
-      el("path", { d: archWin(x, 366, 14, 22), fill: shade }, lights);
-    });
-    for (var k = 0; k < 8; k++) el("path", { d: archWin(494 + k * 28, 222, 12, 20), fill: k % 2 ? lit : shade, class: k % 2 ? "lit" : "" }, lights);
-
-    el("rect", { x: -2400, y: 430, width: 6000, height: 400, fill: "url(#water)" }, s);
-    var r = el("use", { href: "#pal", transform: "translate(0 860) scale(1 -1)", mask: "url(#refl)", opacity: .7 }, s);
-    r.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", "#pal");
-    var sh = el("g", { class: "shimmer", stroke: "#ffe3b0", "stroke-width": 2, "stroke-linecap": "round" }, s);
-    [[560, 448, 80], [520, 470, 50], [610, 492, 110], [470, 515, 40], [680, 530, 60], [300, 460, 40], [860, 480, 50]].forEach(function (l) {
-      el("line", { x1: l[0], y1: l[1], x2: l[0] + l[2], y2: l[1] }, sh);
-    });
-    var lotus = el("g", { fill: "#6f7d3c", opacity: .8 }, s);
-    [[140, 520, 26], [230, 540, 18], [990, 528, 24], [1080, 546, 16]].forEach(function (p) {
-      el("ellipse", { cx: p[0], cy: p[1], rx: p[2], ry: p[2] * .28 }, lotus);
-    });
-    [[148, 512], [996, 520]].forEach(function (p) {
-      el("path", { d: "M" + p[0] + " " + p[1] + " c-6 -6 -4 -14 0 -18 c4 4 6 12 0 18z M" + p[0] + " " + p[1] + " c-10 -2 -14 -8 -14 -12 c6 0 12 4 14 12z M" + p[0] + " " + p[1] + " c10 -2 14 -8 14 -12 c-6 0 -12 4 -14 12z", fill: "#e8a98a" }, s);
-    });
+    var holder = el("g", {}, s);
+    // two illustrations, both scaled so Ritik is the same height, feet at the origin:
+    // walking hand in hand (993x1358), then together with Aditi holding his arm (858x1498)
+    var CH = 440;
+    function pic(src, w, h) {
+      var g = el("g", {}, fig), W = CH * w / h;
+      var im = el("image", { href: src, x: (-W / 2).toFixed(1), y: -CH, width: W.toFixed(1), height: CH, preserveAspectRatio: "xMidYMax meet" }, g);
+      im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", src);
+      return g;
+    }
+    el("ellipse", { cx: 0, cy: -4, rx: 150, ry: 12, fill: "#6f3b22", opacity: .18 }, holder);
+    var fig = el("g", {}, holder);
+    var walkPic = el("g", {}, fig);
+    fig.removeChild(walkPic);
+    var stepA = pic("/walk.webp", 993, 1358), stepB = pic("/walk2.webp", 993, 1358), restPic = pic("/couple.webp", 858, 1498);
+    fig.insertBefore(walkPic, stepA); walkPic.appendChild(stepA); walkPic.appendChild(stepB);
+    stepB.style.display = "none";
+    var mix = reduce ? 1 : 0;
+    function update(phase, amp, t, arrived, dt) {
+      // a soft, time-based blend into the final pose once the walk is over (never stuck halfway)
+      mix = clamp(mix + (arrived ? 1 : -1) * dt / .6);
+      var e = mix * mix * (3 - 2 * mix);
+      walkPic.setAttribute("opacity", (1 - e).toFixed(3));
+      walkPic.setAttribute("transform", "scale(" + (1 - .14 * e).toFixed(4) + " 1)");
+      restPic.setAttribute("opacity", e.toFixed(3));
+      restPic.setAttribute("transform", "scale(" + (1.08 - .08 * e).toFixed(4) + " 1)");
+      restPic.style.display = e > .001 ? "" : "none";
+      walkPic.style.display = e < .999 ? "" : "none";
+      // walking: alternate the two steps; resting: a slow breath
+      var left = Math.sin(phase) >= 0;
+      if (left !== stepA._on) { stepA.style.display = left ? "" : "none"; stepB.style.display = left ? "none" : ""; stepA._on = left; }
+      var bob = 0;
+      var breathe = Math.sin(t * 1.3) * .005 * e;
+      fig.setAttribute("transform", "translate(0 " + (-bob).toFixed(2) + ") scale(" + (1 + breathe).toFixed(4) + " " + (1 + breathe * 1.4).toFixed(4) + ")");
+    }
+    var w = -1, dist = 0, amp = 0;
+    return {
+      fit: function () {},
+      tick: function (p, dt, t) {
+        var nw = reduce ? 1 : clamp((p - .12) / .66); nw = 1 - Math.pow(1 - nw, 1.5);
+        if (w < 0) w = nw;
+        var dw = Math.abs(nw - w); w = nw;
+        dist += dw;
+        amp += (clamp((dt > 0 ? dw / dt : 0) / .25) - amp) * Math.min(1, dt * 6);
+        if (reduce) amp = 0;
+        var sc = .5 + .62 * w, fy = 492 + 54 * w;
+        holder.setAttribute("transform", "translate(600 " + fy.toFixed(1) + ") scale(" + sc.toFixed(4) + ")");
+        update(dist * 4.5 * Math.PI * 2, amp, t, reduce || w > .965, dt);
+      }
+    };
   })();
 
   (function birds() {
@@ -369,7 +357,12 @@
   function fitScenes() {
     var wide = window.innerWidth / window.innerHeight > 1.15;
     palaceSvg.setAttribute("preserveAspectRatio", wide ? "xMidYMax meet" : "xMidYMax slice");
-    palaceSvg.style.height = wide ? "44%" : "";
+    palaceSvg.style.height = wide ? "58%" : "";
+    var r = palaceSvg.getBoundingClientRect(), W2 = window.innerWidth;
+    if (r.height > 0) {
+      var sc = wide ? Math.min(r.width / 1200, r.height / 560) : Math.max(r.width / 1200, r.height / 560);
+      couple.fit(600 - (W2 / 2) / sc);
+    }
   }
   fitScenes();
 
@@ -598,6 +591,7 @@
       sun.style.transform = "translateY(" + (p * 16).toFixed(2) + "vh) scale(" + (1 + p * .15).toFixed(3) + ")";
       palace.style.transform = "translateY(" + (p * -5).toFixed(2) + "vh) scale(" + (1 + zoomP * .05).toFixed(4) + ")";
       far.style.transform = "translateY(" + (p * -1.5).toFixed(2) + "vh)";
+      couple.tick(p, dt, now / 1000);
 
       var w = cv.clientWidth, h = cv.clientHeight;
       cx.clearRect(0, 0, w, h);
