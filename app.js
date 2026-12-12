@@ -97,19 +97,43 @@
     tick();
   }
 
+  // countdown for the event whose slide is on screen; ticks every few seconds and when the tab returns
+  var cdIdx = -1, cdKey = "";
   function tick() {
     var box = $("countdown"), now = Date.now();
-    var next = active.filter(function (e) { return e.startD > now; })[0];
+    if (!active.length) return;
+    var ev;
+    if (cdIdx >= 0 && active[cdIdx]) ev = active[cdIdx];
+    else ev = active.filter(function (e) { return e.endD > now; })[0] || active[active.length - 1];
+    var parts, label = active.length > 1 ? (ev.id === "engagement" ? "the engagement" : "the wedding") : "";
+    if (now < ev.startD) {
+      var ms = ev.startD - now;
+      parts = [[Math.floor(ms / 864e5), Math.floor(ms / 864e5) === 1 ? "day" : "days"], [Math.floor(ms / 36e5) % 24, Math.floor(ms / 36e5) % 24 === 1 ? "hour" : "hours"], [Math.floor(ms / 6e4) % 60, Math.floor(ms / 6e4) % 60 === 1 ? "minute" : "minutes"]];
+      label = label ? "until " + label : "";
+    } else if (now < ev.endD) {
+      parts = null; label = (ev.id === "engagement" ? "The engagement" : "The wedding") + " is happening now";
+    } else {
+      parts = null; label = "Thank you for celebrating with us";
+    }
+    var key = ev.id + "|" + (parts ? parts.map(function (q) { return q[0]; }).join(",") : "") + "|" + label;
+    if (key === cdKey) return;
+    cdKey = key;
     box.textContent = "";
-    if (!next) return;
-    var ms = next.startD - now;
-    [[Math.floor(ms / 864e5), "days"], [Math.floor(ms / 36e5) % 24, "hours"], [Math.floor(ms / 6e4) % 60, "minutes"]].forEach(function (p) {
+    if (parts) parts.forEach(function (q) {
       var d = h("div", null, null, box);
-      h("b", null, p[0], d); h("span", null, p[1], d);
+      h("b", null, q[0], d); h("span", null, q[1], d);
     });
-    if (active.length > 1) h("span", "to caps", "until the " + next.title.toLowerCase(), box).style.cssText = "display:block;width:100%;margin-top:10px;font-size:9.5px;letter-spacing:.3em;color:var(--muted)";
+    if (label) h("span", "to caps", label, box).style.cssText = parts ? "display:block;width:100%;margin-top:10px;font-size:9.5px;letter-spacing:.3em;color:var(--muted)" : "display:block;width:100%;font-size:12px;letter-spacing:.3em;color:var(--clay-dk)";
   }
-  setInterval(tick, 30000);
+  function showCountdownFor(i) {
+    if (i === cdIdx) return;
+    cdIdx = i;
+    var box = $("countdown");
+    box.style.opacity = "0";
+    setTimeout(function () { cdKey = ""; tick(); box.style.opacity = "1"; }, 180);
+  }
+  setInterval(tick, 5000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
 
   /* ================= illustrations ================= */
 
@@ -531,6 +555,7 @@
       if (dotEls[i]) dotEls[i].style.transform = "scaleX(" + clamp(seg).toFixed(3) + ")";
     }
     if (n > 1) $("datesTint").style.opacity = clamp(p * n - .6).toFixed(3);
+    showCountdownFor(Math.min(n - 1, Math.max(0, Math.floor(p * n + .24))));
   }
 
   /* ================= page frame (after the hero) ================= */
@@ -710,13 +735,18 @@
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
     btn.setAttribute("aria-label", playing ? "Pause music" : "Play music");
   }
+  // Browsers only allow sound once the visitor interacts, so: try right away (works where autoplay
+  // is allowed), then retry on every tap / click / key until playback has actually started.
+  var GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+  function detachGestures() { GESTURES.forEach(function (n) { window.removeEventListener(n, onGesture, true); }); }
   function play() {
     if (playing) return;
-    if (audio.preload === "none") { audio.preload = "auto"; audio.load(); }
+    if (audio.preload !== "auto") { audio.preload = "auto"; audio.load(); }
     var pr = audio.play();
     playing = true; setUI(); btn.classList.remove("ask");
     fadeTo(.55, 2500);
-    if (pr && pr.catch) pr.catch(function () { playing = false; setUI(); });
+    if (pr && pr.then) pr.then(detachGestures, function () { playing = false; setUI(); clearInterval(fadeTimer); audio.volume = 0; });
+    else detachGestures();
   }
   function pause() {
     if (!playing) return;
@@ -725,17 +755,17 @@
   }
   btn.addEventListener("click", function (e) {
     e.stopPropagation();
-    if (playing) { pause(); wantMusic = false; store.set("music", "off"); }
+    if (playing) { pause(); wantMusic = false; store.set("music", "off"); detachGestures(); }
     else { wantMusic = true; store.set("music", "on"); play(); }
   });
-  function firstGesture(e) {
+  function onGesture(e) {
     if (e && e.target && e.target.closest && e.target.closest("#music")) return;
-    window.removeEventListener("pointerdown", firstGesture, true);
-    window.removeEventListener("keydown", firstGesture, true);
-    if (wantMusic) play();
+    if (wantMusic && !playing) play();
   }
-  window.addEventListener("pointerdown", firstGesture, true);
-  window.addEventListener("keydown", firstGesture, true);
+  if (wantMusic) {
+    GESTURES.forEach(function (n) { window.addEventListener(n, onGesture, true); });
+    play();
+  }
   setTimeout(function () { if (!playing) btn.classList.add("ask"); }, 2200);
   setTimeout(function () { btn.classList.remove("ask"); }, 9000);
   document.addEventListener("visibilitychange", function () {
