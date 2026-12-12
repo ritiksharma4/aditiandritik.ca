@@ -27,7 +27,6 @@
   });
   function fmt(d, o) { o.timeZone = TZ; return new Intl.DateTimeFormat("en-GB", o).format(d); }
   function mapsUrl(e) { return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(e.mapsQuery || (e.venue + ", " + e.address)); }
-  function appleUrl(e) { return "https://maps.apple.com/?q=" + encodeURIComponent(e.mapsQuery || e.venue) + "&address=" + encodeURIComponent(e.address); }
   function ext(a, href) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
   function h(tag, cls, text, parent) {
     var n = document.createElement(tag);
@@ -37,11 +36,6 @@
     return n;
   }
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-  var CORNER = '<svg class="corner %" viewBox="0 0 34 34" aria-hidden="true"><g fill="none" stroke="#c08a2c" stroke-width="1"><path d="M2 32 V8 C2 4 4 2 8 2 H32"/><path d="M8 26 C8 14 14 8 26 8"/><circle cx="8" cy="8" r="2.5"/></g></svg>';
-  var ICONS = {
-    wedding: '<svg class="ev-icon" viewBox="0 0 70 66" aria-hidden="true"><defs><radialGradient id="fl" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f0b040"/><stop offset="1" stop-color="#d86d25" stop-opacity="0"/></radialGradient></defs><circle cx="35" cy="24" r="22" fill="#f3c66a" opacity=".22"/><path class="flame" d="M35 4 C42 16 42 27 35 34 C28 27 28 16 35 4Z" fill="url(#fl)"/><path d="M5 38 C9 56 25 62 35 62 C45 62 61 56 65 38 C53 44 17 44 5 38Z" fill="#a95a37"/><path d="M5 38 C17 44 53 44 65 38" fill="none" stroke="#e6c57f" stroke-width="1.6"/><path d="M20 50 C28 54 42 54 50 50" fill="none" stroke="#e6c57f" stroke-width="1.2" stroke-dasharray="1.5 4"/></svg>',
-    engagement: '<svg class="ev-icon" viewBox="0 0 76 70" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d58f"/><stop offset=".5" stop-color="#c08a2c"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient></defs><circle cx="38" cy="30" r="30" fill="#f3c66a" opacity=".18"/><circle cx="29" cy="44" r="15" fill="none" stroke="url(#rg)" stroke-width="4"/><circle cx="47" cy="44" r="15" fill="none" stroke="url(#rg)" stroke-width="4"/><path class="gem" d="M29 22 L33 16 H41 L45 22 L37 31Z" fill="#fbf3e2" stroke="#c08a2c" stroke-width="1.2"/><path d="M29 22 H45 M33 16 L37 31 L41 16" fill="none" stroke="#e6c57f" stroke-width=".9"/></svg>'
-  };
 
   $("n1").textContent = W.couple.two.first;
   $("n2").textContent = W.couple.one.first;
@@ -62,33 +56,16 @@
       + "&details=" + encodeURIComponent("Celebrating " + W.couple.two.full + " & " + W.couple.one.full + ". Details: " + location.origin + location.pathname)
       + "&location=" + encodeURIComponent(e.venue + ", " + e.address);
   }
-  function localNote(e) {
-    var lz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (!lz || lz === TZ) return "";
-    return " (" + new Intl.DateTimeFormat(undefined, { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(e.startD) + " your time)";
-  }
 
   function render(ids) {
     active = W.events.filter(function (e) { return ids.indexOf(e.id) > -1; });
     var two = active.length > 1;
     document.documentElement.classList.toggle("both", two);
 
-    // hero dates (unboxed)
-    var dc = $("datecard"); dc.textContent = ""; dc.className = "when" + (two ? "" : " one");
-    active.forEach(function (e, i) {
-      if (i) { var o = h("div", "orn", null, dc); o.innerHTML = '<i></i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0 L10 6 L16 8 L10 10 L8 16 L6 10 L0 8 L6 6Z" fill="currentColor"/></svg><i></i>'; }
-      var col = h("div", "ev", null, dc);
-      h("span", "lbl", e.id === "wedding" ? (two ? "Wedding" : "The Wedding") : e.title, col);
-      h("span", "day gilt", fmt(e.startD, { day: "numeric" }), col);
-      h("span", "mon", fmt(e.startD, { month: two ? "short" : "long", year: "numeric" }), col);
-      var tm = h("span", "tm", fmt(e.startD, { weekday: two ? "short" : "long" }) + " · ", col);
-      h("b", null, e.timeLabel.replace(" onwards", ""), tm);
-    });
     $("deva").textContent = two ? "॥ शुभ सगाई एवं शुभ विवाह ॥" : "॥ शुभ विवाह ॥";
-    $("heroSub").textContent = two ? "are getting engaged & married" : "are getting married";
-    $("famWord").textContent = two ? "two celebrations" : "one celebration";
+    $("heroSub").textContent = two ? "The Engagement & Wedding" : "The Wedding";
     document.title = W.couple.two.first + " & " + W.couple.one.first + (two ? "'s Engagement & Wedding" : "'s Wedding");
-    $("pinvite").textContent = "request the pleasure of your company at the " + (two ? "engagement and wedding" : "wedding") + " of their children";
+    $("pinvite").textContent = "cordially invite you and your family to the " + (two ? "engagement and wedding" : "wedding") + " of their children";
 
     // dates scene
     var sl = $("slides"), dots = $("dots");
@@ -108,46 +85,11 @@
       parts.venue = ext(h("a", "sl-venue", null, s), mapsUrl(e)); parts.venue.setAttribute("aria-label", e.venue + " (open in Google Maps)");
       parts.venue.innerHTML = PIN;
       parts.venue.appendChild(document.createTextNode(e.venue));
+      parts.cal = h("div", "sl-cal", null, s);
+      var g1 = h("a", null, "Google Calendar", parts.cal); g1.href = gcal(e); g1.target = "_blank"; g1.rel = "noopener noreferrer";
+      var g2 = h("a", null, "Apple / Outlook", parts.cal); g2.href = e.ics; g2.setAttribute("download", "Aditi-Ritik-" + e.title.split(" ")[0] + ".ics");
       slideEls.push(parts);
       if (two) { var d = h("i", null, null, dots); dotEls.push(h("b", null, null, d)); }
-    });
-
-    // cards
-    var cards = $("cards"); cards.textContent = ""; cards.className = "cards" + (two ? " two" : "");
-    $("celebWord").textContent = two ? "celebrations" : "celebration";
-    active.forEach(function (e, i) {
-      var c = h("div", "card", null, cards);
-      c.setAttribute("data-sc", i % 2 ? "cardR" : "cardL");
-      c.innerHTML = ["tl", "tr", "bl", "br"].map(function (k) { return CORNER.replace("%", k); }).join("") + ICONS[e.id];
-      var head = h("div", "head", null, c);
-      h("p", "eyebrow caps", e.id === "wedding" ? "Join us for the" : "Join us for our", head);
-      h("h3", null, e.title, head);
-      h("p", "tagline", e.tagline, head);
-      head.insertAdjacentHTML("beforeend", '<svg class="flourish in" viewBox="0 0 260 36" aria-hidden="true" style="margin:16px auto 18px;width:190px"><path d="M0 18 H104 M156 18 H260"/><path d="M130 6 L142 18 L130 30 L118 18Z"/><circle cx="110" cy="18" r="2.5"/><circle cx="150" cy="18" r="2.5"/></svg>');
-      var d1 = h("div", "detail", null, c);
-      d1.innerHTML = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
-      var t1 = h("div", null, null, d1);
-      h("strong", null, fmt(e.startD, { weekday: "long", day: "numeric", month: "long", year: "numeric" }), t1);
-      h("span", null, e.timeLabel + localNote(e), t1);
-      var d2 = h("div", "detail", null, c);
-      d2.innerHTML = PIN.replace(' aria-hidden="true"', "");
-      var t2 = ext(h("a", "venue-link", null, d2), mapsUrl(e));
-      h("strong", null, e.venue, t2);
-      h("span", null, e.address, t2);
-      h("em", null, "Tap for directions →", t2);
-      if (W.dressCode) {
-        var d3 = h("div", "detail", null, c);
-        d3.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 3l3 3 3-3 5 3-2 5-3-1v11H9V10l-3 1-2-5 5-3Z"/></svg>';
-        var t3 = h("div", null, null, d3); h("strong", null, "Dress code", t3); h("span", null, W.dressCode, t3);
-      }
-      var row = h("div", "btn-row", null, c);
-      var a1 = h("a", "btn", "Google Calendar", row); a1.href = gcal(e); a1.target = "_blank"; a1.rel = "noopener noreferrer";
-      var a2 = h("a", "btn", "Apple / Outlook", row); a2.href = e.ics; a2.setAttribute("download", "Aditi-Ritik-" + e.title.split(" ")[0] + ".ics");
-      var row2 = h("div", "btn-row", null, c);
-      var a3 = ext(h("a", "btn solid", "Google Maps", row2), mapsUrl(e));
-      a3.insertAdjacentHTML("afterbegin", PIN);
-      var a4 = ext(h("a", "btn solid", "Apple Maps", row2), appleUrl(e));
-      a4.insertAdjacentHTML("afterbegin", PIN);
     });
 
     buildFlow();
@@ -431,16 +373,6 @@
   }
   fitScenes();
 
-  /* lede words */
-  var lede = $("lede");
-  var words = lede.textContent.trim().split(/\s+/);
-  lede.textContent = "";
-  words.forEach(function (w, i) {
-    var s = document.createElement("span"); s.className = "w"; s.textContent = w;
-    lede.appendChild(s);
-    if (i < words.length - 1) lede.appendChild(document.createTextNode(" "));
-  });
-  var wordEls = lede.querySelectorAll(".w");
 
   /* line-drawing setup */
   function prepDraw(svg) {
@@ -456,203 +388,6 @@
     });
     return list;
   }
-  /* ================= mandap ================= */
-  var mandapSvg = $("mandap"), mandapWrap = $("mandapWrap");
-  var M = (function buildMandap() {
-    var s = mandapSvg;
-    var defs = el("defs", {}, s);
-    function lin(id, stops, x2, y2) {
-      var g = el("linearGradient", { id: id, x1: 0, y1: 0, x2: x2 === undefined ? 1 : x2, y2: y2 || 0 }, defs);
-      stops.forEach(function (st) { el("stop", { offset: st[0], "stop-color": st[1] }, g); });
-    }
-    function rad(id, stops) {
-      var g = el("radialGradient", { id: id, cx: .5, cy: .5, r: .5 }, defs);
-      stops.forEach(function (st) { el("stop", { offset: st[0], "stop-color": st[1], "stop-opacity": st[2] === undefined ? 1 : st[2] }, g); });
-    }
-    lin("mPil", [[0, "#7e3f22"], [.45, "#c47b4e"], [.6, "#b26a40"], [1, "#7e3f22"]]);
-    lin("mDome", [[0, "#cf8150"], [1, "#94502f"]], 0, 1);
-    lin("mGold", [[0, "#9b6c2a"], [.5, "#f2d58f"], [1, "#a8772d"]]);
-    lin("mCopper", [[0, "#8f4a22"], [.4, "#e09a55"], [1, "#8a4520"]]);
-    lin("mStep", [[0, "#e9d3ab"], [1, "#d2b283"]], 0, 1);
-    lin("mDrape", [[0, "#f6e2c2"], [1, "#e8c08f"]], 0, 1);
-    lin("mBack", [[0, "#f1d3a6"], [1, "#f8e9d0"]], 0, 1);
-    rad("mGlow", [[0, "#ffd98a", .9], [1, "#ffb347", 0]]);
-    rad("mHalo", [[0, "#fff0cc", .8], [.6, "#f6d39a", .25], [1, "#f6d39a", 0]]);
-
-    var fills = el("g", { opacity: 0 }, s);
-    var ink = el("g", { class: "ink" }, s);
-    function shape(d, fill, parent, extra) {
-      var a = { d: d, fill: fill };
-      for (var k in extra || {}) a[k] = extra[k];
-      el("path", a, parent || fills);
-      el("path", { d: d }, ink);
-    }
-
-    var halo = el("circle", { cx: 200, cy: 200, r: 190, fill: "url(#mHalo)", opacity: 0 }, s);
-    s.insertBefore(halo, fills);
-
-    // rangoli
-    var rang = el("g", { transform: "translate(200 368) scale(1 .24)" }, s);
-    s.insertBefore(rang, fills);
-    var rIn = el("g", { class: "spin", style: "transform-origin:0 0" }, rang);
-    el("circle", { r: 92, fill: "#e9b440" }, rIn);
-    for (var i = 0; i < 16; i++) el("ellipse", { cx: 0, cy: -76, rx: 11, ry: 18, fill: i % 2 ? "#d0602a" : "#b8475a", transform: "rotate(" + i * 22.5 + ")" }, rIn);
-    el("circle", { r: 58, fill: "#fbf3e2" }, rIn);
-    for (var j = 0; j < 12; j++) el("ellipse", { cx: 0, cy: -40, rx: 9, ry: 15, fill: j % 2 ? "#6f7d3c" : "#e8902b", transform: "rotate(" + j * 30 + ")" }, rIn);
-    el("circle", { r: 20, fill: "#b8475a" }, rIn);
-    el("circle", { r: 8, fill: "#f3c46a" }, rIn);
-    rang.style.opacity = 0;
-
-    // back drape / inner wall
-    shape("M118 314 V190 C118 160 160 150 200 150 C240 150 282 160 282 190 V314Z", "url(#mBack)");
-    // back pillars
-    shape("M140 314 V168 H152 V314Z", "#8d4a2b");
-    shape("M248 314 V168 H260 V314Z", "#8d4a2b");
-    // steps
-    shape("M30 352 H370 V340 H30Z", "url(#mStep)");
-    shape("M50 340 H350 V327 H50Z", "url(#mStep)");
-    shape("M70 327 H330 V314 H70Z", "url(#mStep)");
-    var trim = el("g", { stroke: "#c08a2c", "stroke-width": 1, fill: "none", opacity: .7 }, fills);
-    el("path", { d: "M34 346 H366 M54 333.5 H346 M74 320.5 H326" , "stroke-dasharray": "2 5" }, trim);
-
-    // front pillars
-    [[86, 110], [290, 314]].forEach(function (x) {
-      shape("M" + x[0] + " 314 V156 H" + x[1] + " V314Z", "url(#mPil)");
-      shape("M" + (x[0] - 6) + " 156 H" + (x[1] + 6) + " V146 H" + (x[0] - 6) + "Z", "url(#mGold)");
-      shape("M" + (x[0] - 6) + " 314 H" + (x[1] + 6) + " V302 H" + (x[0] - 6) + "Z", "url(#mGold)");
-      [196, 236, 276].forEach(function (y) { el("rect", { x: x[0], y: y, width: x[1] - x[0], height: 4, fill: "url(#mGold)" }, fills); });
-    });
-
-    // canopy
-    shape("M66 146 H334 V132 H66Z", "#7e3f22");
-    shape("M90 132 C90 88 150 62 200 36 C250 62 310 88 310 132Z", "url(#mDome)");
-    shape("M60 132 C60 112 72 100 88 96 L90 132Z", "url(#mDome)");
-    shape("M340 132 C340 112 328 100 312 96 L310 132Z", "url(#mDome)");
-    var ribs = el("g", { stroke: "#f0cf8a", "stroke-width": 1, fill: "none", opacity: .75 }, fills);
-    el("path", { d: "M200 40 C176 70 160 100 156 132 M200 40 C224 70 240 100 244 132 M200 40 V132 M118 132 C122 104 150 84 178 66 M282 132 C278 104 250 84 222 66" }, ribs);
-    el("path", { d: "M66 139 H334", stroke: "url(#mGold)", "stroke-width": 3 }, fills);
-    // finial
-    shape("M190 38 C186 28 196 22 200 12 C204 22 214 28 210 38Z", "url(#mGold)");
-    el("circle", { cx: 200, cy: 9, r: 3.5, fill: "url(#mGold)" }, fills);
-    // valance scallops
-    var val = "M68 146";
-    for (var x = 68; x < 332; x += 16) val += " q8 16 16 0";
-    shape(val + " Z", "#d89a3c");
-    var vt = "M68 146";
-    for (var x2 = 68; x2 < 332; x2 += 16) vt += " q8 16 16 0";
-    el("path", { d: vt, stroke: "#f6dc9a", "stroke-width": 1.2, fill: "none" }, fills);
-
-    // kalash + diya on each side
-    [[46, 1], [354, -1]].forEach(function (k) {
-      var cx = k[0];
-      shape("M" + (cx - 13) + " 340 C" + (cx - 20) + " 324 " + (cx - 15) + " 308 " + cx + " 304 C" + (cx + 15) + " 308 " + (cx + 20) + " 324 " + (cx + 13) + " 340Z", "url(#mCopper)");
-      shape("M" + (cx - 6) + " 304 H" + (cx + 6) + " V298 H" + (cx - 6) + "Z", "url(#mGold)");
-      var lv = el("g", { fill: "#66763a" }, fills);
-      [-50, -25, 0, 25, 50].forEach(function (a) {
-        el("path", { d: "M0 0 C5 -6 5 -18 0 -24 C-5 -18 -5 -6 0 0Z", transform: "translate(" + cx + " 298) rotate(" + a + ")" }, lv);
-      });
-      el("ellipse", { cx: cx, cy: 290, rx: 7, ry: 8, fill: "#7a4a22" }, fills);
-      el("path", { d: "M" + (cx - 8) + " 322 H" + (cx + 8), stroke: "#f2d58f", "stroke-width": 1.4 }, fills);
-      var dx = cx + 26 * k[1];
-      el("path", { d: "M" + (dx - 8) + " 340 C" + (dx - 6) + " 346 " + (dx + 6) + " 346 " + (dx + 8) + " 340Z", fill: "#a95a37" }, fills);
-    });
-
-    // drapes
-    var drapes = el("g", { opacity: 0 }, s);
-    [[1, 72, 98], [-1, 328, 302]].forEach(function (d) {
-      var g = el("g", { class: "sway", style: "transform-origin:" + d[1] + "px 146px" }, drapes);
-      var a = d[1], tie = d[2], w = 58 * d[0];
-      el("path", { d: "M" + a + " 146 C" + (a + w * .1) + " 190 " + (tie - 2 * d[0]) + " 214 " + tie + " 232 C" + (tie + w * .3) + " 210 " + (a + w * .8) + " 176 " + (a + w) + " 146Z", fill: "url(#mDrape)", opacity: .95 }, g);
-      el("path", { d: "M" + (a + w * .3) + " 150 C" + (a + w * .32) + " 180 " + (tie + 2 * d[0]) + " 210 " + tie + " 228 M" + (a + w * .6) + " 150 C" + (a + w * .55) + " 180 " + (tie + 6 * d[0]) + " 204 " + tie + " 226", stroke: "#d4a06a", "stroke-width": .9, fill: "none" }, g);
-      el("path", { d: "M" + tie + " 232 C" + (tie - 10 * d[0]) + " 262 " + (tie - 16 * d[0]) + " 292 " + (tie - 18 * d[0]) + " 314 H" + (tie + 2 * d[0]) + " C" + (tie + 1 * d[0]) + " 290 " + (tie + 2 * d[0]) + " 260 " + tie + " 232Z", fill: "url(#mDrape)" }, g);
-      el("circle", { cx: tie, cy: 232, r: 4, fill: "#c08a2c" }, g);
-    });
-
-    // marigold strings
-    var strings = [];
-    [[124, 7], [146, 9], [168, 6], [232, 6], [254, 9], [276, 7]].forEach(function (st, si) {
-      var g = el("g", { opacity: 0 }, s);
-      for (var m = 0; m < st[1]; m++) {
-        el("circle", { cx: st[0], cy: 158 + m * 9, r: 4, fill: (m + si) % 2 ? "#f2b23a" : "#e2782a" }, g);
-        el("circle", { cx: st[0], cy: 158 + m * 9, r: 1.5, fill: "#a8420f", opacity: .6 }, g);
-      }
-      el("path", { d: "M" + st[0] + " " + (158 + st[1] * 9 - 3) + " l-4 10 h8z", fill: "url(#mGold)" }, g);
-      strings.push(g);
-    });
-    var bell = el("g", { opacity: 0 }, s);
-    el("path", { d: "M200 150 V160", stroke: "#9b6c2a", "stroke-width": 1.4 }, bell);
-    el("path", { d: "M196 160 C194 170 188 176 186 180 H214 C212 176 206 170 204 160Z", fill: "url(#mGold)" }, bell);
-    el("circle", { cx: 200, cy: 183, r: 2.6, fill: "#9b6c2a" }, bell);
-
-    // havan kund + fire
-    var kund = el("g", { opacity: 0 }, s);
-    el("path", { d: "M172 314 L177 294 H223 L228 314Z", fill: "#9b5737" }, kund);
-    el("path", { d: "M176 300 H224 M174 307 H226 M190 294 V300 M210 294 V300 M182 300 V307 M200 300 V307 M218 300 V307", stroke: "#7e3f22", "stroke-width": .8 }, kund);
-    el("rect", { x: 170, y: 290, width: 60, height: 5, fill: "url(#mGold)" }, kund);
-    var fire = el("g", { opacity: 0, style: "transform-origin:200px 290px" }, s);
-    el("circle", { cx: 200, cy: 270, r: 34, fill: "url(#mGlow)", class: "pulse" }, fire);
-    el("path", { class: "flick", style: "transform-origin:200px 290px", d: "M200 238 C214 256 218 276 200 290 C182 276 186 256 200 238Z", fill: "#e2702a" }, fire);
-    el("path", { class: "flick b", style: "transform-origin:200px 290px", d: "M200 250 C210 264 212 278 200 290 C188 278 190 264 200 250Z", fill: "#f3a53a" }, fire);
-    el("path", { class: "flick c", style: "transform-origin:200px 290px", d: "M200 262 C206 271 207 281 200 290 C193 281 194 271 200 262Z", fill: "#ffe7a0" }, fire);
-    for (var sp = 0; sp < 6; sp++) {
-      el("circle", { class: "spark", cx: 194 + sp * 2.4, cy: 250, r: 1.3, fill: "#ffd27a", style: "animation-delay:" + (-sp * .4) + "s;--sx:" + ((sp - 2.5) * 5) + "px" }, fire);
-    }
-
-    var inkEls = [];
-    ink.querySelectorAll("path").forEach(function (pth) {
-      var len = 0;
-      try { len = pth.getTotalLength(); } catch (_) {}
-      if (!len) return;
-      pth.style.strokeDasharray = len + " " + len;
-      pth.style.strokeDashoffset = len;
-      inkEls.push({ p: pth, len: len });
-    });
-
-    function seg(p, a, b) { return ease(clamp((p - a) / (b - a))); }
-    return function update(p) {
-      var n = inkEls.length;
-      for (var i = 0; i < n; i++) {
-        var local = clamp((p / .34) * 1.3 - (i / n) * .3);
-        inkEls[i].p.style.strokeDashoffset = (inkEls[i].len * (1 - ease(local))).toFixed(1);
-      }
-      var f = seg(p, .26, .5);
-      fills.setAttribute("opacity", f.toFixed(3));
-      ink.setAttribute("opacity", (1 - .75 * f).toFixed(3));
-      halo.setAttribute("opacity", seg(p, .3, .6).toFixed(3));
-      var dr = seg(p, .45, .64);
-      drapes.setAttribute("opacity", dr.toFixed(3));
-      drapes.setAttribute("transform", "translate(0 " + ((1 - dr) * -18).toFixed(1) + ")");
-      for (var k = 0; k < strings.length; k++) {
-        var q = seg(p, .55 + k * .035, .7 + k * .035);
-        strings[k].setAttribute("opacity", q.toFixed(3));
-        strings[k].setAttribute("transform", "translate(0 " + ((1 - q) * -26).toFixed(1) + ")");
-      }
-      var bq = seg(p, .62, .76);
-      bell.setAttribute("opacity", bq.toFixed(3));
-      bell.setAttribute("transform", "translate(0 " + ((1 - bq) * -20).toFixed(1) + ")");
-      kund.setAttribute("opacity", seg(p, .4, .6).toFixed(3));
-      var fq = seg(p, .72, .9);
-      fire.setAttribute("opacity", fq.toFixed(3));
-      fire.style.transform = "scale(" + (.3 + .7 * fq).toFixed(3) + ")";
-      var rq = seg(p, .7, .95);
-      rang.style.opacity = rq.toFixed(3);
-      rang.setAttribute("transform", "translate(200 368) scale(" + (.4 + .6 * rq).toFixed(3) + " " + (.24 * (.4 + .6 * rq)).toFixed(3) + ")");
-    };
-  })();
-  (function petalsCss() {
-    var cols = ["#e8902b", "#f0b43c", "#c4602f", "#b8475a", "#ecc98e"];
-    for (var i = 0; i < 12; i++) {
-      var d = document.createElement("span");
-      d.className = "fall";
-      d.style.left = (5 + Math.random() * 90) + "%";
-      d.style.background = cols[i % cols.length];
-      d.style.animationDuration = (7 + Math.random() * 6) + "s";
-      d.style.animationDelay = (-Math.random() * 12) + "s";
-      d.style.transform = "scale(" + (.6 + Math.random() * .6) + ")";
-      mandapWrap.appendChild(d);
-    }
-  })();
-  if (reduce) M(1);
   var lotusArt = $("lotusArt"), lotusPaths = prepDraw(lotusArt);
   function drawTo(list, p) {
     var n = list.length;
@@ -736,7 +471,9 @@
       s.day.style.transform = s.time.style.transform = "translateY(" + ((1 - late) * 24 + lift * .4).toFixed(1) + "px)";
       var later = ease(clamp((inP - .6) / .4)) * (1 - outP);
       s.venue.style.opacity = later.toFixed(3);
-      s.venue.style.pointerEvents = later > .5 ? "auto" : "none";
+      s.venue.style.pointerEvents = s.cal.style.pointerEvents = later > .5 ? "auto" : "none";
+      s.cal.style.opacity = later.toFixed(3);
+      s.cal.style.transform = "translateY(" + ((1 - later) * 26 + lift * .3).toFixed(1) + "px)";
       s.venue.style.transform = "translateY(" + ((1 - later) * 20 + lift * .3).toFixed(1) + "px) scale(" + (.92 + .08 * later).toFixed(3) + ")";
       if (dotEls[i]) dotEls[i].style.transform = "scaleX(" + clamp(seg).toFixed(3) + ")";
     }
@@ -822,7 +559,7 @@
   var hero = $("hero"), frame = $("frame"), doorL = $("doorL"), doorR = $("doorR"), names = $("names"),
       hint = $("hint"), sun = $("sun"), palace = $("palace"), far = $("far"), toran = $("toran"),
       mandala = $("mandala"), prog = $("progress");
-  var vh = window.innerHeight, target = 0, cur = reduce ? 1 : 0, mandapCur = 0, lotusCur = 0, last = performance.now();
+  var vh = window.innerHeight, target = 0, cur = reduce ? 1 : 0, lotusCur = 0, last = performance.now();
 
   function sectionProgress(node, startFrac, span) {
     var r = node.getBoundingClientRect();
@@ -881,20 +618,10 @@
     }
 
     if (!reduce) {
-      var lr = lede.getBoundingClientRect();
+      var lr = lotusArt.getBoundingClientRect();
       if (lr.top < vh && lr.bottom > 0) {
-        var lp = clamp((vh * .85 - lr.top) / (lr.height + vh * .3));
-        var on = Math.round(lp * wordEls.length);
-        for (var wi = 0; wi < wordEls.length; wi++) wordEls[wi].classList.toggle("on", wi < on);
-        lotusCur += (clamp((vh * .95 - lotusArt.getBoundingClientRect().top) / (vh * .4)) - lotusCur) * Math.min(1, dt * 6);
+        lotusCur += (clamp((vh * .95 - lr.top) / (vh * .4)) - lotusCur) * Math.min(1, dt * 6);
         drawTo(lotusPaths, lotusCur);
-      }
-      var mr = mandapWrap.getBoundingClientRect();
-      if (mr.top < vh && mr.bottom > 0) {
-        var mt = clamp((vh * .92 - mr.top) / (mr.height * .95 + vh * .2));
-        mandapCur += (mt - mandapCur) * Math.min(1, dt * 4);
-        M(mandapCur);
-        mandapWrap.classList.toggle("live", mandapCur > .7);
       }
       datesScene(dt);
       scrub(dt);
