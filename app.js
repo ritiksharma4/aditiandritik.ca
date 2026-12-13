@@ -248,7 +248,7 @@
     var fig = el("g", {}, holder);
     var walkPic = el("g", {}, fig);
     fig.removeChild(walkPic);
-    var stepA = pic("/walk.webp", 993, 1358), stepB = pic("/walk2.webp", 993, 1358), restPic = pic("/couple.webp", 858, 1498);
+    var stepA = pic("/walk.webp?v=25694fcc", 993, 1358), stepB = pic("/walk2.webp?v=25694fcc", 993, 1358), restPic = pic("/couple.webp?v=25694fcc", 858, 1498);
     fig.insertBefore(walkPic, stepA); walkPic.appendChild(stepA); walkPic.appendChild(stepB);
     stepB.style.display = "none";
     var mix = reduce ? 1 : 0;
@@ -711,51 +711,65 @@
   sizeCanvas();
   requestAnimationFrame(frameLoop);
 
-  /* ---- guided tour: glide from the doors down to the RSVP in about 22 s ---- */
-  var TOUR_SECONDS = 22, tour = null, tourDone = false;
-  function rsvpTop() { return $("rsvp").getBoundingClientRect().top + (window.scrollY || window.pageYOffset) - vh * .02; }
-  function startTour() {
-    if (tour || tourDone || reduce) return false;
-    var y0 = window.scrollY || window.pageYOffset, end = rsvpTop();
-    if (end - y0 < vh * .5) { tourDone = true; return false; }
-    // walk-in until the couple are together and the names are up, pause there, then glide on to the RSVP
-    var together = function () { return hero.offsetTop + (hero.offsetHeight - vh) * .975; };
-    var legs = [];
-    if (y0 < together() - 20) legs.push({ to: together, secs: 8.5 }, { hold: 2 });
-    legs.push({ to: rsvpTop, secs: legs.length ? TOUR_SECONDS - 10.5 : Math.max(5, (TOUR_SECONDS - 10.5) * (end - y0) / Math.max(1, end - together())) });
-    tour = { legs: legs, i: 0, from: y0, u: 0, last: performance.now() };
-    requestAnimationFrame(tourStep);
-    return true;
+  /* ---- guided tour: glide from the doors down to the RSVP in about 22 s ----
+     It starts by itself, pauses while the guest scrolls on their own, and carries on from wherever
+     they are once they stop, until the RSVP is reached. */
+  var TOUR_SECONDS = 22, WALK_SECONDS = 8.5, HOLD_SECONDS = 2, IDLE_MS = 2500;
+  var tour = null, tourDone = reduce, userAt = performance.now(), recentY = [], touchY0 = null, ignoreUntil = 0;
+  function sy() { return window.scrollY || window.pageYOffset; }
+  function rsvpTop() { return $("rsvp").getBoundingClientRect().top + sy() - vh * .02; }
+  function togetherY() { return hero.offsetTop + (hero.offsetHeight - vh) * .975; }
+  function planLegs() {
+    var y = sy(), end = rsvpTop(), tog = togetherY(), legs = [];
+    var rest = Math.max(1, end - tog), restSecs = TOUR_SECONDS - WALK_SECONDS - HOLD_SECONDS;
+    if (y < tog - 20) {
+      legs.push({ to: togetherY, secs: Math.max(2.5, WALK_SECONDS * (tog - y) / Math.max(1, tog)) }, { hold: HOLD_SECONDS });
+      legs.push({ to: rsvpTop, secs: restSecs });
+    } else {
+      legs.push({ to: rsvpTop, secs: Math.max(3, restSecs * (end - y) / rest) });
+    }
+    return { legs: legs, i: 0, from: y, u: 0 };
   }
-  function stopTour() {
-    if (!tour) return;
-    tour = null; tourDone = true;
-  }
-  function tourStep(now) {
-    if (!tour) return;
-    var dt = Math.min(.05, (now - tour.last) / 1000); tour.last = now;   // pauses while the tab is hidden
+  function userScrolled() { if (performance.now() < ignoreUntil) return; userAt = performance.now(); if (tour) tour.stale = true; }
+  function tourTick(now) {
+    if (tourDone) return;
+    requestAnimationFrame(tourTick);
+    var dt = Math.min(.05, (now - (tourTick.last || now)) / 1000); tourTick.last = now;   // pauses while the tab is hidden
+    if ((!tour || tour.stale) && rsvpTop() - sy() < vh * .05) { tourDone = true; tour = null; return; }   // guest got to the RSVP themselves
+    if (now - userAt < IDLE_MS) return;                                                     // guest is scrolling: wait
+    if (!tour || tour.stale) tour = planLegs();
     var leg = tour.legs[tour.i];
     tour.u = Math.min(1, tour.u + dt / (leg.hold || leg.secs));
     if (!leg.hold) {
-      var u = tour.u, e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);   // ease in and out of each leg
-      if (tour.i === tour.legs.length - 1 && tour.legs.length > 1) e = u < .15 ? u * u / .3 : u > .85 ? 1 - (1 - u) * (1 - u) / .3 : (u - .075) / .85;
-      window.scrollTo(0, Math.round(tour.from + (leg.to() - tour.from) * e));
+      var u = tour.u, e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+      if (leg.to === rsvpTop && tour.legs.length > 1) e = u < .15 ? u * u / .3 : u > .85 ? 1 - (1 - u) * (1 - u) / .3 : (u - .075) / .85;
+      var ny = Math.round(tour.from + (leg.to() - tour.from) * e);
+      recentY.push(ny); if (recentY.length > 8) recentY.shift();   // scroll events arrive a frame or two late
+      window.scrollTo(0, ny);
     }
     if (tour.u >= 1) {
       if (!leg.hold) tour.from = leg.to();
       tour.i++; tour.u = 0;
-      if (tour.i >= tour.legs.length) { tour = null; tourDone = true; return; }
+      if (tour.i >= tour.legs.length) { tourDone = true; tour = null; }
     }
-    requestAnimationFrame(tourStep);
   }
-  // the guest takes over as soon as they scroll themselves; a plain tap (e.g. for music) does not stop it
-  ["wheel", "touchmove"].forEach(function (n) { window.addEventListener(n, stopTour, { passive: true }); });
+  function startTour() { if (tourDone) return false; userAt = 0; ignoreUntil = performance.now() + 500; return true; }   // the tap's focus nudge isn't a scroll
+  // what counts as the guest scrolling: wheel, a real finger drag, scroll keys, or any scroll we didn't make
+  window.addEventListener("wheel", userScrolled, { passive: true });
+  window.addEventListener("touchstart", function (e) { touchY0 = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+  window.addEventListener("touchmove", function (e) {
+    if (touchY0 !== null && e.touches[0] && Math.abs(e.touches[0].clientY - touchY0) > 10) userScrolled();
+  }, { passive: true });
   window.addEventListener("keydown", function (e) {
-    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Spacebar"].indexOf(e.key) > -1 && !(e.target && e.target.closest && e.target.closest("#window"))) stopTour();
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Spacebar"].indexOf(e.key) > -1 && !(e.target && e.target.closest && e.target.closest("#window, input, textarea"))) userScrolled();
   });
-  window.addEventListener("load", function () {
-    setTimeout(function () { if ((window.scrollY || window.pageYOffset) < 40) startTour(); }, 2500);
-  });
+  window.addEventListener("scroll", function () {
+    var y = sy();
+    if (!recentY.some(function (r) { return Math.abs(y - r) <= 3; })) userScrolled();
+  }, { passive: true });
+  // filling in the RSVP ends the tour for good
+  $("rsvp").addEventListener("focusin", function () { tourDone = true; tour = null; });
+  if (!tourDone) requestAnimationFrame(tourTick);
 
   function openDoors() {
     if (startTour()) return;
