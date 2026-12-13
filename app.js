@@ -248,7 +248,7 @@
     var fig = el("g", {}, holder);
     var walkPic = el("g", {}, fig);
     fig.removeChild(walkPic);
-    var stepA = pic("/walk.webp?v=25694fcc", 993, 1358), stepB = pic("/walk2.webp?v=25694fcc", 993, 1358), restPic = pic("/couple.webp?v=25694fcc", 858, 1498);
+    var stepA = pic("/walk.webp?v=3ce12caf", 993, 1358), stepB = pic("/walk2.webp?v=3ce12caf", 993, 1358), restPic = pic("/couple.webp?v=3ce12caf", 858, 1498);
     fig.insertBefore(walkPic, stepA); walkPic.appendChild(stepA); walkPic.appendChild(stepB);
     stepB.style.display = "none";
     var mix = reduce ? 1 : 0;
