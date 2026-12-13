@@ -1,7 +1,7 @@
 window.WEDDING = {
   couple: {
-    one: { first: "Ritik", full: "Ritik Sharma", parents: ["Mr. Ajay Kumar Sharma", "Mrs. Ruby Sharma"], role: "son of" },
-    two: { first: "Aditi", full: "Aditi Dagar", parents: ["Mr. Sukhbir Singh Dagar", "Mrs. Neelam Dagar"], role: "daughter of" }
+    one: { first: "Ritik", full: "Ritik Sharma", parents: ["Smt. Ruby", "Shri Ajay Kumar Sharma"], role: "son of" },
+    two: { first: "Aditi", full: "Aditi Dagar", parents: ["Smt. Neelam", "Shri Sukhbir Singh Dagar"], role: "daughter of" }
   },
 
   timeZone: "Asia/Kolkata",
@@ -15,9 +15,9 @@ window.WEDDING = {
       title: "Engagement",
       tagline: "An evening of rings, music & blessings",
       date: "2027-02-27",
-      start: "19:30",
+      start: "18:30",
       end: "23:30",
-      timeLabel: "7:30 PM onwards",
+      timeLabel: "6:30 PM onwards",
       venue: "Radisson Blu Hotel, Dwarka",
       address: "Plot No. 4, Sector 13, Dwarka, New Delhi 110075",
       mapsQuery: "Radisson Blu Hotel New Delhi Dwarka",
@@ -25,12 +25,17 @@ window.WEDDING = {
     },
     {
       id: "wedding",
-      title: "Wedding Ceremony",
-      tagline: "Pheras under the mandap, then celebration",
+      title: "Wedding",
+      tagline: "Sundowner pheras, then the wedding reception",
       date: "2027-03-03",
-      start: "14:30",
-      end: "18:30",
-      timeLabel: "2:30 PM",
+      start: "16:00",
+      end: "23:30",
+      timeLabel: "4:00 PM",
+      // two parts on the day, shown one under the other on the wedding card
+      schedule: [
+        { time: "4:00 PM", what: "Sundowner Pheras" },
+        { time: "6:30 PM onwards", what: "Wedding Reception" }
+      ],
       venue: "The Westin Gurgaon, New Delhi",
       address: "Number 1, MG Road, Sector 29, Gurugram, Haryana 122002",
       mapsQuery: "The Westin Gurgaon New Delhi",

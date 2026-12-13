@@ -5,11 +5,11 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:ritik-aditi-engagement-20270227
-DTSTAMP:20261209T000000Z
-DTSTART:20270227T140000Z
+DTSTAMP:20261213T000000Z
+DTSTART:20270227T130000Z
 DTEND:20270227T180000Z
 SUMMARY:Aditi & Ritik · Engagement
-DESCRIPTION:The engagement of Aditi Dagar & Ritik Sharma. https://aditiandritik.ca/sagaai-shaadi/
+DESCRIPTION:The engagement of Aditi Dagar & Ritik Sharma. 6:30 PM onwards.
 LOCATION:Radisson Blu Hotel Dwarka\, Plot No. 4\, Sector 13\, Dwarka\, New Delhi 110075
 BEGIN:VALARM
 TRIGGER:-P1D

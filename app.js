@@ -81,7 +81,13 @@
       parts.num = h("div", "num gilt", fmt(e.startD, { day: "2-digit" }), parts.date);
       parts.r = h("div", "side", fmt(e.startD, { year: "numeric" }), parts.date);
       parts.day = h("p", "sl-day caps", fmt(e.startD, { weekday: "long" }), s);
-      parts.time = h("p", "timeline", e.timeLabel, s);
+      if (e.schedule) {
+        parts.time = h("div", "timeline sched", null, s);
+        e.schedule.forEach(function (it) {
+          var row = h("p", null, null, parts.time);
+          h("span", "t", it.time, row); h("span", "w caps", it.what, row);
+        });
+      } else parts.time = h("p", "timeline", e.timeLabel, s);
       parts.venue = ext(h("a", "sl-venue", null, s), mapsUrl(e)); parts.venue.setAttribute("aria-label", e.venue + " (open in Google Maps)");
       parts.venue.innerHTML = PIN;
       parts.venue.appendChild(document.createTextNode(e.venue));
@@ -248,7 +254,7 @@
     var fig = el("g", {}, holder);
     var walkPic = el("g", {}, fig);
     fig.removeChild(walkPic);
-    var stepA = pic("/walk.webp?v=26634348", 993, 1358), stepB = pic("/walk2.webp?v=26634348", 993, 1358), restPic = pic("/couple.webp?v=26634348", 858, 1498);
+    var stepA = pic("/walk.webp?v=eceb6035", 993, 1358), stepB = pic("/walk2.webp?v=eceb6035", 993, 1358), restPic = pic("/couple.webp?v=eceb6035", 858, 1498);
     fig.insertBefore(walkPic, stepA); walkPic.appendChild(stepA); walkPic.appendChild(stepB);
     stepB.style.display = "none";
     var mix = reduce ? 1 : 0;
@@ -855,6 +861,10 @@
   });
 
   /* ================= RSVP (step flow) ================= */
+  // Pages without an RSVP section are view-only invitations: they list their events in data-events,
+  // and none of the RSVP code below runs (nothing is sent to the Sheet).
+  var viewOnly = !$("rsvp");
+  if (viewOnly) { render((document.documentElement.getAttribute("data-events") || "wedding").split(",")); return; }
   var code = (params.get("g") || "").trim().toUpperCase();
   if (!/^[A-Z0-9]{10}$/.test(code)) code = "";
   var ekey = (document.documentElement.getAttribute("data-k") || params.get("e") || "").trim().toUpperCase();
@@ -875,6 +885,7 @@
   function chosen() { return active.filter(function (e) { return attend === "yes" && (active.length === 1 || picked[e.id]); }); }
 
   function buildFlow() {
+    if (viewOnly) return;
     active.forEach(function (e) {
       if (!(e.id in picked)) picked[e.id] = true;
       if (!counts[e.id]) counts[e.id] = Math.min(maxParty, 2);

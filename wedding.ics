@@ -5,11 +5,11 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:ritik-aditi-wedding-20270303
-DTSTAMP:20261209T000000Z
-DTSTART:20270303T090000Z
-DTEND:20270303T130000Z
-SUMMARY:Aditi & Ritik · Wedding Ceremony
-DESCRIPTION:The wedding of Aditi Dagar & Ritik Sharma. https://aditiandritik.ca/shaadi/
+DTSTAMP:20261213T000000Z
+DTSTART:20270303T103000Z
+DTEND:20270303T180000Z
+SUMMARY:Aditi & Ritik · Wedding
+DESCRIPTION:The wedding of Aditi Dagar & Ritik Sharma. Sundowner Pheras 4:00 PM\, Wedding Reception 6:30 PM onwards.
 LOCATION:The Westin Gurgaon\, Number 1\, MG Road\, Sector 29\, Gurugram\, Haryana 122002
 BEGIN:VALARM
 TRIGGER:-P1D
