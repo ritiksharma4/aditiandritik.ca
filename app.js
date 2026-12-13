@@ -248,7 +248,7 @@
     var fig = el("g", {}, holder);
     var walkPic = el("g", {}, fig);
     fig.removeChild(walkPic);
-    var stepA = pic("/walk.webp?v=bc1919c3", 993, 1358), stepB = pic("/walk2.webp?v=bc1919c3", 993, 1358), restPic = pic("/couple.webp?v=bc1919c3", 858, 1498);
+    var stepA = pic("/walk.webp?v=26634348", 993, 1358), stepB = pic("/walk2.webp?v=26634348", 993, 1358), restPic = pic("/couple.webp?v=26634348", 858, 1498);
     fig.insertBefore(walkPic, stepA); walkPic.appendChild(stepA); walkPic.appendChild(stepB);
     stepB.style.display = "none";
     var mix = reduce ? 1 : 0;
@@ -724,14 +724,14 @@
   function sy() { return window.scrollY || window.pageYOffset; }
   function heroY(p) { return hero.offsetTop + (hero.offsetHeight - vh) * p; }
   function togetherY() { return heroY(.975); }
-  // From the top: the doors swing open briskly (~1.5 s), then the glide eases down to an unhurried
-  // pace for the couple's walk (~8.5 s). Speed profile: ramp up, fast, blend to walking pace, ease out.
+  // From the top: the doors swing open gently (~2.6 s), then the glide eases down to an unhurried
+  // pace for the couple's walk (~9 s). Speed profile: ramp up, faster, blend to walking pace, ease out.
   var PROFILE = (function () {
-    var T = 10, n = 400, fast = 2.8, out = [0], acc = 0;
+    var T = 11.5, n = 400, fast = 1.5, out = [0], acc = 0;
     function smooth(x) { x = clamp(x); return x * x * (3 - 2 * x); }
     function speed(t) {
-      var v = fast + (1 - fast) * smooth((t - 1) / .8);
-      return v * smooth(t / .35) * smooth((T - t) / 1.2);
+      var v = fast + (1 - fast) * smooth((t - 2.2) / 1);
+      return v * smooth(t / .8) * smooth((T - t) / 1.2);
     }
     for (var k = 1; k <= n; k++) { acc += speed((k - .5) * T / n); out.push(acc); }
     for (k = 0; k <= n; k++) out[k] /= acc;
