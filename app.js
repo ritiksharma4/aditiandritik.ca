@@ -940,16 +940,21 @@
       });
   }
 
-  var PENDING = "rsvp-pending:" + location.pathname + location.search;
+  var PENDING = "rsvp-pending:" + location.pathname + location.search, SAVED = "rsvp:" + location.pathname + location.search;
+  function lastSaved() { try { return JSON.parse(store.get(SAVED) || "null"); } catch (_) { return null; } }
   function markSaved(p) {
     store.del(PENDING);
-    store.set("rsvp:" + location.pathname + location.search, JSON.stringify({ name: p.name, events: active.map(function (e) { return [e.id, p[e.id].rsvp, p[e.id].count]; }) }));
+    // keep the id of this reply so a later change replaces it in the guest list instead of adding a second row
+    store.set(SAVED, JSON.stringify({ name: p.name, phone: p.phone, email: p.email, note: p.note, rid: p.rid,
+      events: active.map(function (e) { return [e.id, p[e.id].rsvp, p[e.id].count]; }) }));
   }
 
   function send() {
     var p = payload();
     if (!api) { showThanks(p, false); return; }
     p.rid = rid();
+    var before = !code && lastSaved();
+    if (before && before.rid) p.prev = before.rid;
     nextBtn.disabled = true; backBtn.disabled = true; st.className = "status"; st.textContent = "Sending…";
     post(p, 0)
       .then(function () {
@@ -1030,13 +1035,18 @@
       .then(function (j) { st.textContent = ""; if (j && j.ok && j.guest) applyGuest(j.guest); })
       .catch(function () { st.textContent = ""; });
   } else {
-    try {
-      var saved = JSON.parse(store.get("rsvp:" + location.pathname + location.search) || "null");
-      if (saved && saved.events) {
-        var pv = { name: saved.name };
-        saved.events.forEach(function (x) { pv[x[0]] = { rsvp: x[1], count: x[2] }; });
-        if (active.every(function (e) { return pv[e.id]; })) { $("fname").value = saved.name || ""; showThanks(pv, true); }
+    var saved = lastSaved();
+    if (saved && saved.events) {
+      var pv = { name: saved.name };
+      saved.events.forEach(function (x) { pv[x[0]] = { rsvp: x[1], count: x[2] }; });
+      if (active.every(function (e) { return pv[e.id]; })) {
+        $("fname").value = saved.name || ""; $("phone").value = saved.phone || ""; $("email").value = saved.email || ""; $("note").value = saved.note || "";
+        active.forEach(function (e) { if (pv[e.id].rsvp === "yes") counts[e.id] = Math.max(1, Math.min(maxParty, pv[e.id].count)); picked[e.id] = pv[e.id].rsvp === "yes"; });
+        attend = active.some(function (e) { return pv[e.id].rsvp === "yes"; }) ? "yes" : "no";
+        $("att-" + attend).checked = true;
+        buildFlow();
+        showThanks(pv, true);
       }
-    } catch (_) {}
+    }
   }
 })();
