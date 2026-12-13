@@ -248,7 +248,7 @@
     var fig = el("g", {}, holder);
     var walkPic = el("g", {}, fig);
     fig.removeChild(walkPic);
-    var stepA = pic("/walk.webp?v=679ae759", 993, 1358), stepB = pic("/walk2.webp?v=679ae759", 993, 1358), restPic = pic("/couple.webp?v=679ae759", 858, 1498);
+    var stepA = pic("/walk.webp?v=bc1919c3", 993, 1358), stepB = pic("/walk2.webp?v=bc1919c3", 993, 1358), restPic = pic("/couple.webp?v=bc1919c3", 858, 1498);
     fig.insertBefore(walkPic, stepA); walkPic.appendChild(stepA); walkPic.appendChild(stepB);
     stepB.style.display = "none";
     var mix = reduce ? 1 : 0;
@@ -716,6 +716,11 @@
      once they stop, and ends for good when the walk is over. From there the guest scrolls themselves. */
   var START_MS = 1000, IDLE_MS = 2500;
   var tour = null, tourDone = reduce, userAt = performance.now() - (IDLE_MS - START_MS), recentY = [], touchY0 = null, ignoreUntil = 0;
+  // The doors open by themselves only once the music is playing. Where the browser blocks sound until the
+  // guest touches the page (phones, first visits), they wait for a tap instead, and that one tap starts the
+  // music and opens the doors together. Scrolling also opens them, without music.
+  var waitTap = !reduce;
+  function autoOpen() { waitTap = false; }
   function sy() { return window.scrollY || window.pageYOffset; }
   function heroY(p) { return hero.offsetTop + (hero.offsetHeight - vh) * p; }
   function togetherY() { return heroY(.975); }
@@ -737,12 +742,17 @@
     if (y < heroY(.05)) return { legs: [{ to: togetherY, secs: PROFILE.secs, shape: PROFILE.at }], i: 0, from: y, u: 0 };
     return { legs: [{ to: togetherY, secs: Math.max(2.5, 8.5 * (tog - y) / Math.max(1, tog - heroY(.3))) }], i: 0, from: y, u: 0 };
   }
-  function userScrolled() { if (performance.now() < ignoreUntil) return; userAt = performance.now(); if (tour) tour.stale = true; }
+  function userScrolled() {
+    if (performance.now() < ignoreUntil) return;
+    userAt = performance.now(); if (tour) tour.stale = true;
+    if (waitTap) { waitTap = false; if (wantMusic && !playing) btn.classList.add("ask"); }
+  }
   function tourTick(now) {
     if (tourDone) return;
     requestAnimationFrame(tourTick);
     var dt = Math.min(.05, (now - (tourTick.last || now)) / 1000); tourTick.last = now;   // pauses while the tab is hidden
     if ((!tour || tour.stale) && sy() >= togetherY() - 20) { tourDone = true; tour = null; return; }   // guest scrolled past the walk themselves
+    if (waitTap) return;                                                                    // waiting for the guest's tap
     if (now - userAt < IDLE_MS) return;                                                     // guest is scrolling: wait
     if (!tour || tour.stale) tour = planLegs();
     var leg = tour.legs[tour.i];
@@ -759,7 +769,7 @@
       if (tour.i >= tour.legs.length) { tourDone = true; tour = null; }
     }
   }
-  function startTour() { if (tourDone) return false; userAt = 0; ignoreUntil = performance.now() + 500; return true; }   // the tap's focus nudge isn't a scroll
+  function startTour() { if (tourDone) return false; waitTap = false; userAt = 0; ignoreUntil = performance.now() + 500; return true; }   // the tap's focus nudge isn't a scroll
   // what counts as the guest scrolling: wheel, a real finger drag, scroll keys, or any scroll we didn't make
   window.addEventListener("wheel", userScrolled, { passive: true });
   window.addEventListener("touchstart", function (e) { touchY0 = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
@@ -813,8 +823,12 @@
     var pr = audio.play();
     playing = true; setUI();
     fadeTo(.55, 2500);
-    if (pr && pr.then) pr.then(function () { btn.classList.remove("ask"); detachGestures(); }, function () { playing = false; setUI(); clearInterval(fadeTimer); audio.volume = 0; btn.classList.add("ask"); });
-    else { btn.classList.remove("ask"); detachGestures(); }
+    if (pr && pr.then) pr.then(function () { btn.classList.remove("ask"); detachGestures(); autoOpen(); }, function (err) {
+      playing = false; setUI(); clearInterval(fadeTimer); audio.volume = 0;
+      if (err && err.name === "NotAllowedError" && waitTap) { hint.firstChild.nodeValue = "Tap to open"; return; }   // doors wait for the tap
+      btn.classList.add("ask"); autoOpen();
+    });
+    else { btn.classList.remove("ask"); detachGestures(); autoOpen(); }
   }
   function pause() {
     if (!playing) return;
@@ -833,7 +847,8 @@
   if (wantMusic) {
     GESTURES.forEach(function (n) { window.addEventListener(n, onGesture, true); });
     play();
-  }
+    setTimeout(function () { if (playing) autoOpen(); }, 4000);   // music allowed but still loading on a slow connection: don't keep the doors shut
+  } else autoOpen();
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && playing) { audio.pause(); }
     else if (!document.hidden && playing) { audio.play().catch(function () {}); }
