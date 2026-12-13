@@ -248,7 +248,7 @@
     var fig = el("g", {}, holder);
     var walkPic = el("g", {}, fig);
     fig.removeChild(walkPic);
-    var stepA = pic("/walk.webp?v=fc94d3f9", 993, 1358), stepB = pic("/walk2.webp?v=fc94d3f9", 993, 1358), restPic = pic("/couple.webp?v=fc94d3f9", 858, 1498);
+    var stepA = pic("/walk.webp?v=679ae759", 993, 1358), stepB = pic("/walk2.webp?v=679ae759", 993, 1358), restPic = pic("/couple.webp?v=679ae759", 858, 1498);
     fig.insertBefore(walkPic, stepA); walkPic.appendChild(stepA); walkPic.appendChild(stepB);
     stepB.style.display = "none";
     var mix = reduce ? 1 : 0;
@@ -711,16 +711,31 @@
   sizeCanvas();
   requestAnimationFrame(frameLoop);
 
-  /* ---- guided tour: glide through the doors until the couple have walked in and the names are up ----
+  /* ---- guided tour: a second after landing, open the doors and glide through the couple's walk ----
      It starts by itself, pauses while the guest scrolls on their own, carries on from wherever they are
      once they stop, and ends for good when the walk is over. From there the guest scrolls themselves. */
-  var WALK_SECONDS = 10.5, IDLE_MS = 2500;
-  var tour = null, tourDone = reduce, userAt = performance.now(), recentY = [], touchY0 = null, ignoreUntil = 0;
+  var START_MS = 1000, IDLE_MS = 2500;
+  var tour = null, tourDone = reduce, userAt = performance.now() - (IDLE_MS - START_MS), recentY = [], touchY0 = null, ignoreUntil = 0;
   function sy() { return window.scrollY || window.pageYOffset; }
-  function togetherY() { return hero.offsetTop + (hero.offsetHeight - vh) * .975; }
+  function heroY(p) { return hero.offsetTop + (hero.offsetHeight - vh) * p; }
+  function togetherY() { return heroY(.975); }
+  // From the top: the doors swing open briskly (~1.5 s), then the glide eases down to an unhurried
+  // pace for the couple's walk (~8.5 s). Speed profile: ramp up, fast, blend to walking pace, ease out.
+  var PROFILE = (function () {
+    var T = 10, n = 400, fast = 2.8, out = [0], acc = 0;
+    function smooth(x) { x = clamp(x); return x * x * (3 - 2 * x); }
+    function speed(t) {
+      var v = fast + (1 - fast) * smooth((t - 1) / .8);
+      return v * smooth(t / .35) * smooth((T - t) / 1.2);
+    }
+    for (var k = 1; k <= n; k++) { acc += speed((k - .5) * T / n); out.push(acc); }
+    for (k = 0; k <= n; k++) out[k] /= acc;
+    return { secs: T, at: function (u) { var x = u * n, i = Math.min(n - 1, Math.floor(x)); return out[i] + (out[i + 1] - out[i]) * (x - i); } };
+  })();
   function planLegs() {
     var y = sy(), tog = togetherY();
-    return { legs: [{ to: togetherY, secs: Math.max(2.5, WALK_SECONDS * (tog - y) / Math.max(1, tog)) }], i: 0, from: y, u: 0 };
+    if (y < heroY(.05)) return { legs: [{ to: togetherY, secs: PROFILE.secs, shape: PROFILE.at }], i: 0, from: y, u: 0 };
+    return { legs: [{ to: togetherY, secs: Math.max(2.5, 8.5 * (tog - y) / Math.max(1, tog - heroY(.3))) }], i: 0, from: y, u: 0 };
   }
   function userScrolled() { if (performance.now() < ignoreUntil) return; userAt = performance.now(); if (tour) tour.stale = true; }
   function tourTick(now) {
@@ -733,7 +748,7 @@
     var leg = tour.legs[tour.i];
     tour.u = Math.min(1, tour.u + dt / (leg.hold || leg.secs));
     if (!leg.hold) {
-      var u = tour.u, e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
+      var u = tour.u, e = leg.shape ? leg.shape(u) : u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u);
       var ny = Math.round(tour.from + (leg.to() - tour.from) * e);
       recentY.push(ny); if (recentY.length > 8) recentY.shift();   // scroll events arrive a frame or two late
       window.scrollTo(0, ny);
@@ -769,8 +784,11 @@
   winEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDoors(); } });
 
   /* ================= music ================= */
-  var audio = $("audio"), btn = $("music"), wantMusic = store.get("music") !== "off", playing = false, fadeTimer = null;
+  var audio = $("audio"), btn = $("music"), wantMusic = sess("music") !== "off", playing = false, fadeTimer = null;
   audio.volume = 0;
+  // a pause lasts for this visit only: every new visit tries to start the music again
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (_) { return null; } }
+  store.del("music");
   function fadeTo(v, ms, done) {
     clearInterval(fadeTimer);
     var from = audio.volume, t0 = performance.now();
@@ -793,10 +811,10 @@
     if (playing) return;
     if (audio.preload !== "auto") { audio.preload = "auto"; audio.load(); }
     var pr = audio.play();
-    playing = true; setUI(); btn.classList.remove("ask");
+    playing = true; setUI();
     fadeTo(.55, 2500);
-    if (pr && pr.then) pr.then(detachGestures, function () { playing = false; setUI(); clearInterval(fadeTimer); audio.volume = 0; });
-    else detachGestures();
+    if (pr && pr.then) pr.then(function () { btn.classList.remove("ask"); detachGestures(); }, function () { playing = false; setUI(); clearInterval(fadeTimer); audio.volume = 0; btn.classList.add("ask"); });
+    else { btn.classList.remove("ask"); detachGestures(); }
   }
   function pause() {
     if (!playing) return;
@@ -805,8 +823,8 @@
   }
   btn.addEventListener("click", function (e) {
     e.stopPropagation();
-    if (playing) { pause(); wantMusic = false; store.set("music", "off"); detachGestures(); }
-    else { wantMusic = true; store.set("music", "on"); play(); }
+    if (playing) { pause(); wantMusic = false; sess("music", "off"); detachGestures(); btn.classList.remove("ask"); }
+    else { wantMusic = true; sess("music", "on"); play(); }
   });
   function onGesture(e) {
     if (e && e.target && e.target.closest && e.target.closest("#music")) return;
@@ -816,8 +834,6 @@
     GESTURES.forEach(function (n) { window.addEventListener(n, onGesture, true); });
     play();
   }
-  setTimeout(function () { if (!playing) btn.classList.add("ask"); }, 2200);
-  setTimeout(function () { btn.classList.remove("ask"); }, 9000);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && playing) { audio.pause(); }
     else if (!document.hidden && playing) { audio.play().catch(function () {}); }
